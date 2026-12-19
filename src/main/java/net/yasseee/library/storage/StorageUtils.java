@@ -2,25 +2,17 @@ package net.yasseee.library.storage;
 
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
+import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public class StorageUtils {
 
     @NotNull
     public static Path createDir(String directory) {
-        Path dirPath = Paths.get(directory);
-        try {
-            if(!Files.exists(dirPath)) {
-                Files.createDirectories(dirPath);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Cannot create storage directory. " + e);
-        }
+        Path dirPath = Path.get(directory);
+        StorageFile.createDir(dirPath);
         return dirPath;
     }
 
@@ -41,8 +33,8 @@ public class StorageUtils {
     }
 
     public static Path resolve(Path path, String id) {
-        Path resolved = path.resolve(id + ".json").normalize();
-        if(!resolved.startsWith(path.normalize())) {
+        Path resolved = path.resolve(id + ".json").normalized();
+        if(!StorageFile.startsWith(resolved, path)) {
             throw new IllegalArgumentException("Invalid key: " + id);
         }
         return resolved;

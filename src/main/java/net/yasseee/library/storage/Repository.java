@@ -4,12 +4,11 @@ import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
 import net.yasseee.library.core.Identifiable;
 import net.yasseee.library.storage.adapters.Adapter;
+import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
 
 import static net.yasseee.library.storage.StorageUtils.*;
@@ -52,7 +51,7 @@ public class Repository<T> implements Storage<T> {
     public void save(@NotNull String id, @NotNull T object) throws IOException {
         String json = adapter.indent(" ").toJson(object);
         Path file = resolve(path, id);
-        Files.writeString(file, json);
+        StorageFile.writeUtf8(file, json);
     }
 
     /**
@@ -74,8 +73,8 @@ public class Repository<T> implements Storage<T> {
     @Override
     public Optional<T> load(@NotNull String id) throws IOException {
         Path file = resolve(path, id);
-        if(!Files.exists(file)) return Optional.empty();
-        String json = Files.readString(file);
+        if(!StorageFile.exists(file)) return Optional.empty();
+        String json = StorageFile.readUtf8(file);
         return Optional.ofNullable(adapter.fromJson(json));
     }
 

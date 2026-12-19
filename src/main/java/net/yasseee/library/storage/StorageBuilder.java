@@ -3,9 +3,9 @@ package net.yasseee.library.storage;
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
 import com.squareup.moshi.Types;
+import okio.Path;
 
 import java.lang.reflect.Type;
-import java.nio.file.Path;
 
 import static net.yasseee.library.storage.StorageUtils.*;
 

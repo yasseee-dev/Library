@@ -3,16 +3,16 @@ package net.yasseee.library.storage;
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
 import com.squareup.moshi.Types;
+import net.yasseee.library.security.AES;
 import net.yasseee.library.storage.adapters.Adapter;
 import net.yasseee.library.security.Integrity;
+import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
 import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Optional;
 
 import static net.yasseee.library.storage.StorageUtils.*;
@@ -44,7 +44,7 @@ public class SecureRepository<T> implements Storage<T> {
     public SecureRepository(String directory, Class<T> type, byte[] key, Adapter<?>... adapters) {
         Moshi.Builder builder = new Moshi.Builder();
         resolveAdapters(builder, adapters);
-        this(Paths.get(directory), type, builder, key);
+        this(Path.get(directory), type, builder, key);
     }
 
     @Override
@@ -77,8 +77,8 @@ public class SecureRepository<T> implements Storage<T> {
             this.key = key;
             return this;
         }
-        public Builder setKey(SecretKey key) {
-            this.key = key.getEncoded();
+        public Builder setKey(AES.AesKey key) {
+            this.key = key.bytes();
             return this;
         }
 

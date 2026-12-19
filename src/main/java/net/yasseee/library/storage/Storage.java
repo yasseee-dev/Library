@@ -1,16 +1,15 @@
 package net.yasseee.library.storage;
 
+import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static net.yasseee.library.storage.StorageUtils.resolve;
+import static net.yasseee.library.storage.StorageUtils.*;
 
 public interface Storage<T> {
 
@@ -59,14 +58,12 @@ public interface Storage<T> {
      * @throws IOException if an error occurs while reading the entries.
      */
     default List<String> getKeys() throws IOException {
-        try(var stream = Files.list(getPath())) {
-            return stream
-                    .filter(Files::isRegularFile)
-                    .map(p -> p.getFileName().toString())
+            return StorageFile.list(getPath()).stream()
+                    .filter(StorageFile::isFile)
+                    .map(Path::name)
                     .filter(name -> name.endsWith(".json"))
                     .map(name -> name.substring(0, name.length() - 5))
                     .toList();
-        }
     }
 
     /**
@@ -77,7 +74,7 @@ public interface Storage<T> {
      */
     default boolean exists(@NotNull String id) {
         Path file = resolve(getPath(), id);
-        return Files.exists(file);
+        return StorageFile.exists(file);
     }
 
     /**
@@ -88,11 +85,12 @@ public interface Storage<T> {
      * @throws IOException if an error occurs while reading the entry
      */
     default void delete(@NotNull String id) throws StorageException, IOException {
+
         Path file = resolve(getPath(), id);
-        if(!Files.exists(file)) {
+        if(!StorageFile.exists(file)) {
             throw new StorageException("Entry with name " + id + " wasn't found.");
         }
-        Files.delete(file);
+        StorageFile.delete(file);
     }
     /**
      * Deletes all stored entries.

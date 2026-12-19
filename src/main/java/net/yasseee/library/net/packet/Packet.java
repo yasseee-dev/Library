@@ -1,6 +1,7 @@
 package net.yasseee.library.net.packet;
 
 import com.squareup.moshi.*;
+import net.yasseee.library.core.Identifiable;
 import net.yasseee.library.util.Registry;
 import org.jspecify.annotations.NonNull;
 
@@ -9,7 +10,12 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 import java.util.Set;
 
-public record Packet<T>(String id, Class<T> type, T payload) {
+public record Packet<T>(String id, Class<T> type, T payload) implements Identifiable<String> {
+
+    @Override
+    public String id() {
+        return id;
+    }
 
     public static <T> Packet<T> of(String id, T payload) {
         if(payload == null) {

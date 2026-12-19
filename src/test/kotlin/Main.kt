@@ -1,26 +1,22 @@
-import net.yasseee.library.security.*
+import net.yasseee.library.net.packet.Packet
 import net.yasseee.library.security.Security
-import net.yasseee.library.storage.StorageFile
-import okio.Path.Companion.toPath
-import kotlin.io.encoding.Base64
+import net.yasseee.library.storage.Repository
+import net.yasseee.library.util.Registry
+import java.lang.reflect.Type
+
 
 fun main(args: Array<String>) {
     val sec = Security()
 
-    val keyPath = "..test".toPath() / "keys" / "newKey.key"
-    val path = "data".toPath() / "kotlin" / "msg.txt"
-
-    val keyPair = RSA.generateKeyPair()
-    val pvtKey = keyPair.getPrivateKey()
-    val pbcKey = keyPair.getPublicKey()
-
-    val msg = "Testing RSA asymmetric encryption with the abstraction layer."
-    val encrypted = RSA.encode(msg, pbcKey)
-    println(encrypted)
-    val decrypted = RSA.decode(encrypted, pvtKey)
-    println(pbcKey.bytes().size)
-    println(pvtKey.bytes().size)
-    println(encrypted.length)
-    println(msg == decrypted)
-
+    val types = Registry<Type>()
+    types.register("core:string", String::class.java)
+    types.register("core:integer", Int::class.java)
+    types.freeze()
+    val repo = Repository.Builder()
+        .setDirectory("data/packet")
+        .setType(Packet::class.java)
+        .addAdapter(Packet.Adapter(types))
+        .build<Packet<String>>()
+        val packet = Packet.of("000000", "Trying Repository<Packet<String>> in Kotlin and Okio")
+    repo.save(packet)
 }

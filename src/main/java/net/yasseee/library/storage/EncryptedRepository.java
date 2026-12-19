@@ -4,13 +4,11 @@ import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
 import net.yasseee.library.security.AES;
 import net.yasseee.library.storage.adapters.Adapter;
+import okio.Path;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.lang.reflect.Type;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Optional;
 
 public class EncryptedRepository<T> implements Storage<T> {
@@ -34,15 +32,15 @@ public class EncryptedRepository<T> implements Storage<T> {
     public EncryptedRepository(String directory, Class<T> type, AES.AesKey key, Adapter<?>... adapters) {
         Moshi.Builder builder = new Moshi.Builder();
         StorageUtils.resolveAdapters(builder, adapters);
-        this(Paths.get(directory), type, builder, key);
+        this(Path.get(directory), type, builder, key);
     }
 
     @Override
     public Optional<T> load(String key) throws Exception {
         Path file = resolve(path, key);
-        if(!Files.exists(file)) return Optional.empty();
+        if(!StorageFile.exists(file)) return Optional.empty();
         try {
-            String json = AES.decrypt(Files.readString(file), secretKey);
+            String json = AES.decrypt(StorageFile.readUtf8(file), secretKey);
             return Optional.ofNullable(adapter.fromJson(json));
         } catch (Exception e) {
             throw new TamperedDataException("JSON's data is corrupted or invalid AesKey");
@@ -54,7 +52,7 @@ public class EncryptedRepository<T> implements Storage<T> {
         String json = adapter.toJson(object);
         json = AES.encrypt(json, secretKey);
         Path file = resolve(path, key);
-        Files.writeString(file, json);
+        StorageFile.writeUtf8(file, json);
     }
 
     public static class Builder extends StorageBuilder<Builder> {
@@ -80,8 +78,8 @@ public class EncryptedRepository<T> implements Storage<T> {
     }
 
     public static Path resolve(Path path, String id) {
-        Path resolved = path.resolve(id + ".enc").normalize();
-        if(!resolved.startsWith(path.normalize())) {
+        Path resolved = path.resolve(id + ".enc").normalized();
+        if(!StorageFile.startsWith(resolved, path)) {
             throw new IllegalArgumentException("Invalid key: " + id);
         }
         return resolved;
