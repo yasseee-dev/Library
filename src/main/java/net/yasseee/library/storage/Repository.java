@@ -2,13 +2,11 @@ package net.yasseee.library.storage;
 
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
-import com.squareup.moshi.Types;
 import net.yasseee.library.core.Identifiable;
 import net.yasseee.library.storage.adapters.Adapter;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;

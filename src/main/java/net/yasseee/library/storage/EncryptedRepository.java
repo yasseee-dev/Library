@@ -2,20 +2,16 @@ package net.yasseee.library.storage;
 
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
+import net.yasseee.library.security.AES;
 import net.yasseee.library.storage.adapters.Adapter;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
-import javax.crypto.AEADBadTagException;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
-
-import static net.yasseee.library.security.Encryption.AES.*;
 
 public class EncryptedRepository<T> implements Storage<T> {
 
@@ -27,15 +23,15 @@ public class EncryptedRepository<T> implements Storage<T> {
     private final Path path;
     private final JsonAdapter<T> adapter;
 
-    private final SecretKey secretKey;
+    private final AES.AesKey secretKey;
 
-    private EncryptedRepository(Path path, Type type, Moshi.Builder builder, SecretKey key) {
+    private EncryptedRepository(Path path, Type type, Moshi.Builder builder, AES.AesKey key) {
         Repository<T> repository = new Repository<>(path, type, builder);
         this.path = repository.path;
         this.adapter = repository.adapter;
         this.secretKey = key;
     }
-    public EncryptedRepository(String directory, Class<T> type, SecretKey key, Adapter<?>... adapters) {
+    public EncryptedRepository(String directory, Class<T> type, AES.AesKey key, Adapter<?>... adapters) {
         Moshi.Builder builder = new Moshi.Builder();
         StorageUtils.resolveAdapters(builder, adapters);
         this(Paths.get(directory), type, builder, key);
@@ -46,33 +42,33 @@ public class EncryptedRepository<T> implements Storage<T> {
         Path file = resolve(path, key);
         if(!Files.exists(file)) return Optional.empty();
         try {
-            String json = decrypt(Files.readString(file), secretKey);
+            String json = AES.decrypt(Files.readString(file), secretKey);
             return Optional.ofNullable(adapter.fromJson(json));
-        } catch (AEADBadTagException e) {
-            throw new TamperedDataException("JSON's data is corrupted or invalid SecretKey");
+        } catch (Exception e) {
+            throw new TamperedDataException("JSON's data is corrupted or invalid AesKey");
         }
     }
 
     @Override
     public void save(@NotNull String key, @NonNull T object) throws Exception {
         String json = adapter.toJson(object);
-        json = encrypt(json, secretKey);
+        json = AES.encrypt(json, secretKey);
         Path file = resolve(path, key);
         Files.writeString(file, json);
     }
 
     public static class Builder extends StorageBuilder<Builder> {
 
-        private SecretKey key;
+        private AES.AesKey key;
 
-        public Builder setKey(SecretKey key) {
+        public Builder setKey(AES.AesKey key) {
             this.key = key;
             return this;
         }
         public Builder setKey(byte[] key) {
             if(key == null || (key.length != 16 && key.length != 24 && key.length != 32))
-                throw new IllegalArgumentException("Invalid byte array for SecretKey");
-            return setKey(new SecretKeySpec(key, "AES"));
+                throw new IllegalArgumentException("Invalid byte array for AesKey");
+            return setKey(AES.resolveKey(key));
         }
 
         public <R> EncryptedRepository<R> build() {

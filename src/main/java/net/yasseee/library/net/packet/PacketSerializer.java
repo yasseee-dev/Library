@@ -2,7 +2,6 @@ package net.yasseee.library.net.packet;
 
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
-import com.squareup.moshi.Types;
 import net.yasseee.library.net.Connection;
 import net.yasseee.library.storage.adapters.Adapter;
 import net.yasseee.library.util.Registry;

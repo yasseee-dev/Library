@@ -1,12 +1,11 @@
-/*import net.yasseee.library.cli.Prompt;
+import net.yasseee.library.cli.Prompt;
+import net.yasseee.library.cli.ansi.Color;
 import net.yasseee.library.net.Client;
 import net.yasseee.library.net.Connection;
-import net.yasseee.library.net.packet.Packet;
 
 import java.io.IOException;
 
 import static net.yasseee.library.cli.StylizedTerminal.*;
-import static net.yasseee.library.net.Connection.BYE;
 
 public class EchoClient implements Client.Main {
 
@@ -30,9 +29,9 @@ public class EchoClient implements Client.Main {
             println("from server: " + packet.payload());
         });
 
-        Prompt in = new Prompt();
+        Prompt in = new Prompt(Color.WHITE, null, null);
         while (!connection.isClosed()) {
-            String input = in.askLine("> ");
+            String input = in.askLn(null);
             if (connection.isClosed()) {
                 println("Server has ended connection");
                 break;
@@ -44,4 +43,4 @@ public class EchoClient implements Client.Main {
             connection.send(input);
         }
     }
-}*/
+}

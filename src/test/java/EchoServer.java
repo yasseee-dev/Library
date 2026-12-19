@@ -1,6 +1,6 @@
-/*import net.yasseee.library.com.Connection;
-import net.yasseee.library.com.packet.Packet;
-import net.yasseee.library.com.Server;
+import net.yasseee.library.net.Connection;
+import net.yasseee.library.net.packet.Packet;
+import net.yasseee.library.net.Server;
 
 import java.io.IOException;
 
@@ -28,4 +28,4 @@ public class EchoServer implements Server.Main {
 
     }
 
-}*/
+}

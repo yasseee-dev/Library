@@ -55,7 +55,7 @@ public class Connection implements AutoCloseable {
         send(serializer.serialize(packet));
     }
     public synchronized <T> String send(T object) throws IOException {
-        String id = security.generateId();
+        String id = security.genId();
         send(Packet.of(id, object));
         return id;
     }

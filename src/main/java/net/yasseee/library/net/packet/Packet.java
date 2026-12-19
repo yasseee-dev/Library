@@ -7,7 +7,6 @@ import org.jspecify.annotations.NonNull;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
-import java.util.Map;
 import java.util.Set;
 
 public record Packet<T>(String id, Class<T> type, T payload) {
@@ -61,11 +60,12 @@ public record Packet<T>(String id, Class<T> type, T payload) {
                         writer.nullValue();
                         return;
                     }
+                    String id = types.getId(packet.type);
+                    if(id.isEmpty()) throw new
+                            JsonDataException("Type not registered: " + packet.type);
                     RawPacket raw = new RawPacket(
                             packet.id,
-                            //packet.type.getName(),
-                            types.getId(packet.type).orElseThrow(() ->
-                                    new JsonDataException("Type not registered: " + packet.type)),
+                            id,
                             packet.payload
                     );
                     rawAdapter.toJson(writer, raw);
@@ -82,9 +82,9 @@ public record Packet<T>(String id, Class<T> type, T payload) {
                     }
 
                     try {
-                        Type payloadType = types.get(raw.type).orElseThrow(() ->
-                                new JsonDataException("Unknown payload type: " + raw.type)
-                        );
+                        Type payloadType = types.get(raw.type);
+                        if(payloadType == null) throw new
+                                JsonDataException("Unknown payload type: " + raw.type);
                         Class<?> payloadClass = Types.getRawType(payloadType);
                         JsonAdapter<?> payloadAdapter = moshi.adapter(payloadClass);
                         Object typedPayload = payloadAdapter.fromJsonValue(raw.payload);
