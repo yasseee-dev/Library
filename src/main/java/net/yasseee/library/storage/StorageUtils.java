@@ -5,8 +5,6 @@ import com.squareup.moshi.Moshi;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
-
 public class StorageUtils {
 
     @NotNull

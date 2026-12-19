@@ -24,8 +24,7 @@ fun resetLength() {
 fun reset() {
     output.print(RESET)
 }
-
-fun print(msg: Any, color: Color? = null, style: Style? = Style.NORMAL, bgColor: Color? = null) {
+@JvmOverloads fun print(msg: Any, color: Color? = null, style: Style? = Style.NORMAL, bgColor: Color? = null) {
     if(color != null) {
         output.print(ansiBuilder(color, style, false) + msg)
     } else if(bgColor != null) {
@@ -34,17 +33,11 @@ fun print(msg: Any, color: Color? = null, style: Style? = Style.NORMAL, bgColor:
         output.print(msg)
     }
 }
-fun print(msg: Any) {
-    output.print(msg)
-}
-fun println(msg: Any, color: Color? = null, style: Style? = null, bgColor: Color? = null) {
+@JvmOverloads fun println(msg: Any, color: Color? = null, style: Style? = null, bgColor: Color? = null) {
     print(msg, color, style, bgColor)
     println()
 }
-fun println(msg: Any) {
-    output.println(msg)
-}
-fun err(msg: Any, color: Color? = null, style: Style? = null, bgColor: Color? = null) {
+@JvmOverloads fun err(msg: Any, color: Color? = null, style: Style? = null, bgColor: Color? = null) {
     println(msg, color, style, bgColor)
 }
 
@@ -111,31 +104,31 @@ fun smartProgressBar(progress: Double, total: Double, color: Color) {
     progressBar(newProgress, newTotal, color)
 }
 
-fun printKeyValue(key: Any?, value: Any?, color: Color? = null, style: Style? = Style.NORMAL) {
+@JvmOverloads fun printKeyValue(key: Any?, value: Any?, color: Color? = null, style: Style? = Style.NORMAL) {
     val length = (terminalLength - (key.toString().length + (2.0 * value.toString().length))) / 2.0
     val builder = StringBuilder()
     builder.repeat(".", length.toInt())
     val separator = " ${builder.toString()} "
     println("" + key + separator + value + RESET, color, style)
 }
-fun printMap(map: Map<*, *>, color: Color? = null, style: Style? = Style.NORMAL) {
+@JvmOverloads fun printMap(map: Map<*, *>, color: Color? = null, style: Style? = Style.NORMAL) {
     for(entry in map) {
         printKeyValue(entry.key, entry.value, color, style)
     }
 }
-fun printList(objects: Iterable<*>, key: String, color: Color? = null, style: Style? = Style.NORMAL) {
+@JvmOverloads fun printList(objects: Iterable<*>, key: String, color: Color? = null, style: Style? = Style.NORMAL) {
     for(obj in objects) {
         println("$key $obj $RESET", color, style)
     }
 }
-fun printList(objects: Iterable<*>, color: Color? = null, style: Style? = Style.NORMAL) {
+@JvmOverloads fun printList(objects: Iterable<*>, color: Color? = null, style: Style? = Style.NORMAL) {
     for((index, obj) in objects.withIndex()) {
         println("${index + 1}. $obj $RESET", color, style)
     }
 }
-fun printAll(color: Color? = null, style: Style? = Style.NORMAL, key: String, vararg objects: Any) {
+@JvmOverloads fun printAll(color: Color? = null, style: Style? = Style.NORMAL, key: String, vararg objects: Any) {
     printList(objects.iterator() as Iterable<*>, key, color, style)
 }
-fun printAll(color: Color? = null, style: Style? = Style.NORMAL, vararg objects: Any) {
+@JvmOverloads fun printAll(color: Color? = null, style: Style? = Style.NORMAL, vararg objects: Any) {
     printList(objects.iterator() as Iterable<*>, color, style)
 }
