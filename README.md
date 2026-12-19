@@ -1,4 +1,4 @@
-# Library 4.1.1
+# Library 4.1.2
 
 Made by yasseee (https://github.com/yasseee-dev), 
 this is a collection of useful java classes I use

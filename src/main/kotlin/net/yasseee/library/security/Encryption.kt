@@ -18,7 +18,7 @@ sealed interface Key {
 object AES {
 
     sealed interface AesKey: Key
-    internal class CryptoAesKey(
+    private class CryptoAesKey(
         val key: AES.GCM.Key
     ): AesKey {
         override fun bytes() = runBlocking {
@@ -50,7 +50,7 @@ internal fun ByteArray.resolveChaCha20Key(): ChaCha20.ChaCha20Key = ChaCha20.res
 object ChaCha20 {
 
     sealed interface ChaCha20Key: Key
-    internal class CryptoChaCha20Key(
+    private class CryptoChaCha20Key(
         val key: ChaCha20Poly1305.Key
     ): ChaCha20Key {
         override fun bytes() = runBlocking {
@@ -82,7 +82,7 @@ internal fun ByteArray.resolvePrivateKey() = net.yasseee.library.security.RSA.re
 object RSA {
 
     sealed interface PublicKey: Key
-    internal class CryptoPublicKey(
+    private class CryptoPublicKey(
         val key: RSA.OAEP.PublicKey
     ): PublicKey {
         override fun bytes() = runBlocking {
@@ -91,7 +91,7 @@ object RSA {
     }
 
     sealed interface PrivateKey: Key
-    internal class CryptoPrivateKey(
+    private class CryptoPrivateKey(
         val key: RSA.OAEP.PrivateKey
     ): PrivateKey {
         override fun bytes() = runBlocking {
@@ -103,7 +103,7 @@ object RSA {
         fun getPublicKey(): PublicKey
         fun getPrivateKey(): PrivateKey
     }
-    internal class CryptoKeyPair(
+    private class CryptoKeyPair(
         val keys: RSA.OAEP.KeyPair
     ): KeyPair {
         override fun getPublicKey() = CryptoPublicKey(keys.publicKey)
