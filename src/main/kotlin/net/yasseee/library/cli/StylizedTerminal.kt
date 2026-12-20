@@ -5,40 +5,28 @@ import net.yasseee.library.cli.ansi.Color
 import net.yasseee.library.cli.ansi.RESET
 import net.yasseee.library.cli.ansi.Style
 import net.yasseee.library.cli.ansi.ansiBuilder
-import java.io.PrintStream
-import java.util.Locale
 import kotlin.collections.iterator
-
-var output: PrintStream = System.out;
-var error: PrintStream = System.err;
 var terminalLength: Int = 60;
 
-fun resetOut() {
-    output = System.out
-    error = System.err
-}
 fun resetLength() {
     terminalLength = 60
 }
 
 fun reset() {
-    output.print(RESET)
+    print(RESET)
 }
 @JvmOverloads fun print(msg: Any, color: Color? = null, style: Style? = Style.NORMAL, bgColor: Color? = null) {
     if(color != null) {
-        output.print(ansiBuilder(color, style, false) + msg)
+        print(ansiBuilder(color, style, false) + msg)
     } else if(bgColor != null) {
-        output.print(ansiBuilder(color, style, bgColor, false, bgHighlight = false) + msg)
+        print(ansiBuilder(color, style, bgColor, false, bgHighlight = false) + msg)
     } else {
-        output.print(msg)
+        print(msg)
     }
 }
 @JvmOverloads fun println(msg: Any, color: Color? = null, style: Style? = null, bgColor: Color? = null) {
     print(msg, color, style, bgColor)
     println()
-}
-@JvmOverloads fun err(msg: Any, color: Color? = null, style: Style? = null, bgColor: Color? = null) {
-    println(msg, color, style, bgColor)
 }
 
 fun success(msg: Any) {
@@ -95,7 +83,7 @@ fun progressBar(progress: Double, total: Double, color: Color) {
     val remainingText = builder.toString()
 
     println("$progressText$remainingText$RESET " +
-            "${String.format(Locale.US, "%.2f", percentage)}%")
+            "${String.format("%.2f", percentage)}%")
 }
 fun smartProgressBar(progress: Double, total: Double, color: Color) {
     val multiplier = (terminalLength - 8) / total
