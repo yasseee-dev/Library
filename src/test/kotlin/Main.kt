@@ -1,12 +1,12 @@
-import net.yasseee.library.net.packet.Packet
-import net.yasseee.library.security.Security
-import net.yasseee.library.storage.Repo
-import net.yasseee.library.storage.Repository
-import net.yasseee.library.util.Registry
-import java.lang.reflect.Type
+import net.yasseee.library.core.Result
+import net.yasseee.library.events.api.EventListener
+import net.yasseee.library.events.api.EventManager
+import net.yasseee.library.events.type.SampleEvent
 
-
-fun main(args: Array<String>) {
-    val repo = Repo()
-    println(repo.load("hello"))
+fun main() {
+    val listener = EventListener<SampleEvent> {
+        event -> println("EVENT FIRED!!!")
+    }
+    EventManager.MANAGER.subscribe(SampleEvent::class, listener)
+    EventManager.MANAGER.fire(SampleEvent(Result(Result.State.SUCCESS, "Sample Event Success")))
 }

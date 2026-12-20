@@ -51,4 +51,5 @@ publishing {
 }
 kotlin {
     jvmToolchain(25)
+    jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
 }
