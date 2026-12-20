@@ -3,16 +3,12 @@ package net.yasseee.library.cli
 import net.yasseee.library.cli.ansi.Color
 import net.yasseee.library.cli.ansi.RESET
 import net.yasseee.library.cli.ansi.Style
-import java.io.InputStream
-import java.util.*
 
-class Prompt(var color: Color, var style: Style? = Style.NORMAL, stream: InputStream? = System.`in`) {
+class Prompt(var color: Color, var style: Style? = Style.NORMAL) {
 
     enum class Condition {
         POSITIVE, NEGATIVE, ANY
     }
-
-    private val scan = Scanner(stream)
 
     private fun print(msg: String) {
         print(msg + RESET, color, style)
@@ -20,12 +16,12 @@ class Prompt(var color: Color, var style: Style? = Style.NORMAL, stream: InputSt
 
     fun ask(prompt: String? = ""): String {
         print(prompt)
-        return scan.next()
+        return readln()
     }
     fun askLn(prompt: String? = ""): String {
         println(prompt + "", color, style)
         print("> " + RESET)
-        return scan.nextLine();
+        return readln();
     }
 
     fun askInt(prompt: String? = "", condition: Condition = Condition.ANY): Int {
@@ -33,7 +29,7 @@ class Prompt(var color: Color, var style: Style? = Style.NORMAL, stream: InputSt
             print(prompt)
             var a: Int
             try {
-                a = scan.nextInt()
+                a = readln().toInt()
             } catch (e: Exception) {
                 println()
                 continue
@@ -50,7 +46,7 @@ class Prompt(var color: Color, var style: Style? = Style.NORMAL, stream: InputSt
             print(prompt)
             val a: Int
             try {
-                a = scan.nextInt()
+                a = readln().toInt()
             } catch (e: Exception) {
                 println()
                 continue
@@ -64,7 +60,7 @@ class Prompt(var color: Color, var style: Style? = Style.NORMAL, stream: InputSt
         while (true) {
             print(prompt)
             try {
-                a = scan.nextDouble()
+                a = readln().toDouble()
             } catch (e: java.lang.Exception) {
                 println()
                 continue
@@ -81,7 +77,7 @@ class Prompt(var color: Color, var style: Style? = Style.NORMAL, stream: InputSt
             val a: Double
             print(prompt)
             try {
-                a = scan.nextDouble()
+                a = readln().toDouble()
             } catch (e: java.lang.Exception) {
                 continue
             }
@@ -92,7 +88,7 @@ class Prompt(var color: Color, var style: Style? = Style.NORMAL, stream: InputSt
     fun askBool(prompt: String? = ""): Boolean {
         while (true) {
             print(prompt)
-            val bool = scan.next()
+            val bool = readln()
             when (bool.lowercase()) {
                 "true", "1", "y", "yes", "ok", "okay", "okey", "si", "sí", "positive" -> {
                     return true
