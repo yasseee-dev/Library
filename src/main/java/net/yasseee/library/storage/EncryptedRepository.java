@@ -40,7 +40,7 @@ public class EncryptedRepository<T> implements Storage<T> {
         Path file = resolve(path, key);
         if(!StorageFile.exists(file)) return Optional.empty();
         try {
-            String json = AES.decrypt(StorageFile.readUtf8(file), secretKey);
+            String json = AES.decrypt(StorageFile.readString(file), secretKey);
             return Optional.ofNullable(adapter.fromJson(json));
         } catch (Exception e) {
             throw new TamperedDataException("JSON's data is corrupted or invalid AesKey");
@@ -52,7 +52,7 @@ public class EncryptedRepository<T> implements Storage<T> {
         String json = adapter.toJson(object);
         json = AES.encrypt(json, secretKey);
         Path file = resolve(path, key);
-        StorageFile.writeUtf8(file, json);
+        StorageFile.writeString(file, json);
     }
 
     public static class Builder extends StorageBuilder<Builder> {

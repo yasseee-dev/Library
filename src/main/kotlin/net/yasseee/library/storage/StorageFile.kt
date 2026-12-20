@@ -7,49 +7,51 @@ import okio.buffer
 
 object StorageFile {
 
+    val System = FileSystem.SYSTEM
+
     @JvmStatic @JvmOverloads
-    fun write(path: Path, data: ByteArray, system: FileSystem = FileSystem.SYSTEM) {
+    fun write(path: Path, data: ByteArray, system: FileSystem = System) {
         createDir(path, system)
         system.sink(path).buffer().use { sink ->
             sink.write(data, 0, data.size)
         }
     }
     @JvmStatic @JvmOverloads
-    fun writeUtf8(path: Path, data: String, system: FileSystem = FileSystem.SYSTEM) {
+    fun writeString(path: Path, data: String, system: FileSystem = System) {
         write(path, data.encodeToByteArray(), system)
     }
 
     @JvmStatic @JvmOverloads
-    fun read(path: Path, system: FileSystem = FileSystem.SYSTEM): ByteArray =
+    fun read(path: Path, system: FileSystem = System): ByteArray =
         system.read(path) { readByteArray() }
     @JvmStatic @JvmOverloads
-    fun readUtf8(path: Path, system: FileSystem = FileSystem.SYSTEM) =
+    fun readString(path: Path, system: FileSystem = System) =
         read(path, system).decodeToString()
 
     @JvmStatic @JvmOverloads
-    fun createDir(path: Path, system: FileSystem = FileSystem.SYSTEM) {
+    fun createDir(path: Path, system: FileSystem = System) {
         path.parent?.let { system.createDirectories(it) }
     }
     @JvmStatic @JvmOverloads
-    fun createDir(path: String, system: FileSystem = FileSystem.SYSTEM): Path {
+    fun createDir(path: String, system: FileSystem = System): Path {
         val path = path.toPath()
         createDir(path, system)
         return path
     }
 
     @JvmStatic @JvmOverloads
-    fun delete(path: Path, system: FileSystem = FileSystem.SYSTEM) {
+    fun delete(path: Path, system: FileSystem = System) {
         system.delete(path)
     }
 
     @JvmStatic @JvmOverloads
-    fun exists(path: Path, system: FileSystem = FileSystem.SYSTEM) =
+    fun exists(path: Path, system: FileSystem = System) =
         system.exists(path)
     @JvmStatic @JvmOverloads
-    fun isFile(path: Path, system: FileSystem = FileSystem.SYSTEM) =
+    fun isFile(path: Path, system: FileSystem = System) =
         system.metadataOrNull(path)?.isRegularFile == true
     @JvmStatic @JvmOverloads
-    fun list(path: Path, system: FileSystem = FileSystem.SYSTEM) =
+    fun list(path: Path, system: FileSystem = System) =
         system.listOrNull(path)
 
     @JvmStatic

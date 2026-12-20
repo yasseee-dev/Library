@@ -51,7 +51,7 @@ public class Repository<T> implements Storage<T> {
     public void save(@NotNull String id, @NotNull T object) throws IOException {
         String json = adapter.indent(" ").toJson(object);
         Path file = resolve(path, id);
-        StorageFile.writeUtf8(file, json);
+        StorageFile.writeString(file, json);
     }
 
     /**
@@ -74,7 +74,7 @@ public class Repository<T> implements Storage<T> {
     public Optional<T> load(@NotNull String id) throws IOException {
         Path file = resolve(path, id);
         if(!StorageFile.exists(file)) return Optional.empty();
-        String json = StorageFile.readUtf8(file);
+        String json = StorageFile.readString(file);
         return Optional.ofNullable(adapter.fromJson(json));
     }
 
