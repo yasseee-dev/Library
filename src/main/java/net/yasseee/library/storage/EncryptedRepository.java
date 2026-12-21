@@ -6,7 +6,6 @@ import net.yasseee.library.security.AES;
 import net.yasseee.library.storage.adapters.Adapter;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 
 import java.lang.reflect.Type;
 import java.util.Optional;
@@ -48,7 +47,7 @@ public class EncryptedRepository<T> implements Storage<T> {
     }
 
     @Override
-    public void save(@NotNull String key, @NonNull T object) throws Exception {
+    public void save(@NotNull String key, @NotNull T object) throws Exception {
         String json = adapter.toJson(object);
         json = AES.encrypt(json, secretKey);
         Path file = resolve(path, key);

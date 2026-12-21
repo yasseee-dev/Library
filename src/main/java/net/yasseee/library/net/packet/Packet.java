@@ -3,7 +3,7 @@ package net.yasseee.library.net.packet;
 import com.squareup.moshi.*;
 import net.yasseee.library.core.Identifiable;
 import net.yasseee.library.util.Registry;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.lang.annotation.Annotation;
@@ -27,7 +27,7 @@ public record Packet<T>(String id, Class<T> type, T payload) implements Identifi
     }
 
     @Override
-    public @NonNull String toString() {
+    public @NotNull String toString() {
         return id;
     }
 

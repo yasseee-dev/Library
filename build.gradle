@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+
 plugins {
     id 'java-library'
     id 'maven-publish'
@@ -5,7 +7,7 @@ plugins {
 }
 
 group = 'net.yasseee'
-version = '5.0.0'
+version = '5.1.0'
 
 repositories {
     mavenCentral()
@@ -15,9 +17,6 @@ dependencies {
 
     // Exposed: lets devs use @FromJson and @ToJson in their projects
     api 'com.squareup.moshi:moshi:1.15.1'
-
-    // Internal: hides Guava
-    implementation 'com.google.guava:guava:33.8.0-jre'
 
     // Just for compiling
     compileOnly 'org.jetbrains:annotations:26.0.1'
@@ -51,5 +50,7 @@ publishing {
 }
 kotlin {
     jvmToolchain(25)
-    jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+    compilerOptions {
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+    }
 }
