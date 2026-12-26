@@ -13,6 +13,10 @@ import static net.yasseee.library.storage.StorageUtils.*;
 
 public interface Storage<T> {
 
+    default Path resolve(Path path, String id) {
+        return StorageUtils.resolve(path, id);
+    }
+
     Path getPath();
 
     /**

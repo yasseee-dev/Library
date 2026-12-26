@@ -1,5 +1,6 @@
 import net.yasseee.library.cli.Prompt;
 import net.yasseee.library.cli.ansi.Color;
+import net.yasseee.library.cli.ansi.Style;
 import net.yasseee.library.net.Client;
 import net.yasseee.library.net.Connection;
 
@@ -29,7 +30,7 @@ public class EchoClient implements Client.Main {
             println("from server: " + packet.payload());
         });
 
-        Prompt in = new Prompt(Color.WHITE, null, null);
+        Prompt in = new Prompt(Color.WHITE, Style.NORMAL);
         while (!connection.isClosed()) {
             String input = in.askLn(null);
             if (connection.isClosed()) {

@@ -4,7 +4,7 @@ import net.yasseee.library.cli.ansi.Color
 import net.yasseee.library.cli.ansi.RESET
 import net.yasseee.library.cli.ansi.Style
 
-class Prompt(var color: Color, var style: Style? = Style.NORMAL) {
+class Prompt(var color: Color, var style: Style = Style.NORMAL) {
 
     enum class Condition {
         POSITIVE, NEGATIVE, ANY

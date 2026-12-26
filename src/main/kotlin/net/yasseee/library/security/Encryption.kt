@@ -39,9 +39,15 @@ object AES {
     @JvmStatic fun encrypt(msg: String, key: AesKey) = runBlocking {
         Base64.encode((key as CryptoAesKey).key.cipher().encrypt(msg.encodeToByteArray()))
     }
+    @JvmStatic fun encrypt(msg: ByteArray, key: AesKey) = runBlocking {
+        (key as CryptoAesKey).key.cipher().encrypt(msg)
+    }
 
     @JvmStatic fun decrypt(base64Payload: String, key: AesKey) = runBlocking {
         (key as CryptoAesKey).key.cipher().decrypt(Base64.decode(base64Payload)).decodeToString()
+    }
+    @JvmStatic fun decrypt(payload: ByteArray, key: AesKey) = runBlocking {
+        (key as CryptoAesKey).key.cipher().decrypt(payload)
     }
 
 }
@@ -70,9 +76,15 @@ object ChaCha20 {
     @JvmStatic fun encrypt(msg: String, key: ChaCha20Key) = runBlocking {
         Base64.encode((key as CryptoChaCha20Key).key.cipher().encrypt(msg.encodeToByteArray()))
     }
+    @JvmStatic fun encrypt(bytes: ByteArray, key: ChaCha20Key) = runBlocking {
+        (key as CryptoChaCha20Key).key.cipher().encrypt(bytes)
+    }
 
     @JvmStatic fun decrypt(base64Payload: String, key: ChaCha20Key) = runBlocking {
         (key as CryptoChaCha20Key).key.cipher().decrypt(Base64.decode(base64Payload)).decodeToString()
+    }
+    @JvmStatic fun decrypt(payload: ByteArray, key: ChaCha20Key) = runBlocking {
+        (key as CryptoChaCha20Key).key.cipher().decrypt(payload)
     }
 }
 
@@ -127,7 +139,14 @@ object RSA {
     @JvmStatic fun encrypt(msg: String, key: PublicKey) = runBlocking {
         Base64.encode((key as CryptoPublicKey).key.encryptor().encrypt(msg.encodeToByteArray()))
     }
+    @JvmStatic fun encrypt(bytes: ByteArray, key: PublicKey) = runBlocking {
+        (key as CryptoPublicKey).key.encryptor().encrypt(bytes)
+    }
+
     @JvmStatic fun decrypt(base64Payload: String, key: PrivateKey) = runBlocking {
         (key as CryptoPrivateKey).key.decryptor().decrypt(Base64.decode(base64Payload)).decodeToString()
+    }
+    @JvmStatic fun decrypt(payload: ByteArray, key: PrivateKey) = runBlocking {
+        (key as CryptoPrivateKey).key.decryptor().decrypt(payload)
     }
 }
