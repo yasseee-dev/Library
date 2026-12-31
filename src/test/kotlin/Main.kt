@@ -1,9 +1,11 @@
 
 import net.yasseee.library.security.AES
 import net.yasseee.library.security.Security
-import net.yasseee.library.storage.yenc.EncryptedSink
-import okio.Buffer
+import net.yasseee.library.storage.StorageFile
+import net.yasseee.library.enc.EncryptedFileSystem
+import net.yasseee.library.enc.EncryptedSink
 import okio.Path.Companion.toPath
+import okio.buffer
 
 fun main() {
 
@@ -12,12 +14,15 @@ fun main() {
         ByteArray(1){0}
     ))
 
-    val sink = EncryptedSink("data/block_test.yenc".toPath(), false, key)
+    val system = EncryptedFileSystem(key)
+    val sink = EncryptedSink("data/system_test.yenc".toPath(), false, key)
 
-    val buffer = Buffer().writeString("Hello World", Charsets.UTF_8)
-    sink.write(buffer, buffer.size)
-    sink.flush()
-    sink.write(buffer.writeString("Hello There", Charsets.UTF_8), buffer.size)
-    sink.close()
+    sink.buffer().use { sink ->
+        sink.writeString("test", Charsets.UTF_8)
+        sink.flush()
+        sink.writeString("hello", Charsets.UTF_8)
+    }
+
+    println(StorageFile.readString("data/system_test.yenc".toPath(), system))
 
 }

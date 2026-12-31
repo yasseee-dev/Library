@@ -9,7 +9,7 @@ import okio.Path
 import okio.Sink
 import okio.Source
 
-class EncryptedFileSystem(
+class WholeEncryptedFileSystem(
     private val encryptKey: BaseKey,
     private val decryptKey: BaseKey,
     private val onEncrypt: (ByteArray, BaseKey) -> ByteArray,
@@ -31,7 +31,7 @@ class EncryptedFileSystem(
             )
 
     override fun source(file: Path): Source {
-        return EncryptedSource(
+        return WholeEncryptedSource(
             file = file,
             decryptKey = decryptKey,
             decrypt = onDecrypt,
@@ -40,7 +40,7 @@ class EncryptedFileSystem(
     }
 
     override fun sink(file: Path, mustCreate: Boolean): Sink {
-        return EncryptedSink(
+        return Whole(
             file = file,
             encryptKey = encryptKey,
             encrypt = onEncrypt,

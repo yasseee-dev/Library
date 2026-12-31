@@ -7,7 +7,7 @@ import okio.ForwardingSource
 import okio.Path
 import okio.buffer
 
-class EncryptedSource(
+class WholeEncryptedSource(
     file: Path,
     private val decryptKey: BaseKey,
     private val decrypt: (ByteArray, BaseKey) -> ByteArray,

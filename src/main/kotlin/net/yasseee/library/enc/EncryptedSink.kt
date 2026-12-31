@@ -1,12 +1,9 @@
-package net.yasseee.library.storage.yenc
+package net.yasseee.library.enc
 
-import dev.whyoleg.cryptography.CryptographyProvider
 import dev.whyoleg.cryptography.DelicateCryptographyApi
 import dev.whyoleg.cryptography.algorithms.AES
 import dev.whyoleg.cryptography.random.CryptographyRandom
 import net.yasseee.library.security.Integrity
-import net.yasseee.library.util.toByteArray
-import net.yasseee.library.util.xor
 import okio.Buffer
 import okio.FileSystem
 import okio.ForwardingSink
@@ -19,12 +16,7 @@ class EncryptedSink(
     system: FileSystem = FileSystem.SYSTEM,
 ) : ForwardingSink(system.sink(file, mustCreate)) {
 
-    private companion object {
-        const val CHUNK_SIZE = 32_751L
-        val algorithm = CryptographyProvider.Default.get(AES.GCM)
-    }
-
-    private val key = algorithm.keyDecoder()
+    private val key = YencFormat.algorithm.keyDecoder()
         .decodeFromByteArrayBlocking(AES.Key.Format.RAW, key.bytes())
 
     private val iv = CryptographyRandom.nextBytes(12)
@@ -52,16 +44,18 @@ class EncryptedSink(
     }
 
     override fun close() {
-        if(isClosed) return
+        if (isClosed) return
         isClosed = true
 
         var thrown: Throwable? = null
 
         try {
-            buffer.write(YencFormat.footer(
-                chunks = chunkIndex,
-                bytes = bytes,
-            ))
+            buffer.write(
+                YencFormat.footer(
+                    chunks = chunkIndex,
+                    bytes = bytes,
+                )
+            )
             delegate.write(buffer, buffer.size)
             delegate.flush()
         } catch (t: Throwable) {
@@ -71,17 +65,11 @@ class EncryptedSink(
         try {
             super.close()
         } catch (t: Throwable) {
-            if(thrown == null) thrown = t
+            if (thrown == null) thrown = t
             else thrown.addSuppressed(t)
         }
 
-        if(thrown != null) throw thrown
-    }
-
-    private fun deriveIv(): ByteArray {
-        val toXor = iv.copyOfRange(9, 11)
-        val xored = toXor xor chunkIndex.toByteArray()
-        return iv.copyOfRange(0, 3) + xored
+        if (thrown != null) throw thrown
     }
 
     @OptIn(DelicateCryptographyApi::class)
@@ -89,14 +77,16 @@ class EncryptedSink(
         var remaining = byteCount
 
         while (remaining > 0L) {
-            val size = minOf(remaining, CHUNK_SIZE)
+            val size = minOf(remaining, YencFormat.CHUNK_SIZE)
             val plaintext = source.readByteArray(size)
 
+            val derived = YencFormat.deriveIv(iv, chunkIndex)
             val encrypted = key.cipher().encryptWithIvBlocking(
-                deriveIv(),
+                derived,
                 plaintext
             )
-
+            println("Derived IV: ${derived.toHexString()}")
+            println("Chunk: $chunkIndex")
             buffer.writeShort(encrypted.size)
             buffer.write(encrypted)
 

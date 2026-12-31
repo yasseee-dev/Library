@@ -4,7 +4,7 @@ import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
 import net.yasseee.library.security.AES;
 import net.yasseee.library.storage.adapters.Adapter;
-import net.yasseee.library.storage.encrypted.EncryptedFileSystem;
+import net.yasseee.library.storage.encrypted.WholeEncryptedFileSystem;
 import okio.FileSystem;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +29,7 @@ public class EncryptedRepository<T> implements Storage<T> {
         Repository<T> repository = new Repository<>(path, type, builder);
         this.path = repository.path;
         this.adapter = repository.adapter;
-        system = new EncryptedFileSystem(key, FileSystem.SYSTEM);
+        system = new WholeEncryptedFileSystem(key, FileSystem.SYSTEM);
     }
     public EncryptedRepository(String directory, Class<T> type, AES.Key key, Adapter<?>... adapters) {
         Moshi.Builder builder = new Moshi.Builder();

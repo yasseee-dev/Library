@@ -28,23 +28,30 @@ infix fun ByteArray.xor(other: ByteArray): ByteArray {
 
 //endregion
 
-fun Short.toByteArray(): ByteArray {
-    return ByteArray(2) { i -> (this.toInt() shr (8 - i * 8)).toByte() }
-}
-fun UShort.toByteArray(): ByteArray {
-    return ByteArray(2) { i -> (this.toInt() shr (8 - i * 8)).toByte() }
-}
+//region TO BYTES
 
-fun Int.toByteArray(): ByteArray {
-    return ByteArray(4) { i -> (this shr (24 - i * 8)).toByte() }
-}
-fun UInt.toByteArray(): ByteArray {
-    return ByteArray(4) { i -> (this shr (24 - i * 8)).toByte() }
-}
+fun Byte.toByteArray() =
+    ByteArray(1){this}
 
-fun Long.toByteArray(): ByteArray {
-    return ByteArray(8) { i -> (this shr (56 - i * 8)).toByte() }
-}
-fun ULong.toByteArray(): ByteArray {
-    return ByteArray(8) { i -> (this shr (56 - i * 8)).toByte() }
+fun Short.toByteArray() =
+    ByteArray(2) { i -> (this.toInt() shr (8 - i * 8)).toByte() }
+fun UShort.toByteArray() =
+    ByteArray(2) { i -> (this.toInt() shr (8 - i * 8)).toByte() }
+
+fun Int.toByteArray() =
+    ByteArray(4) { i -> (this shr (24 - i * 8)).toByte() }
+fun UInt.toByteArray() =
+    ByteArray(4) { i -> (this shr (24 - i * 8)).toByte() }
+
+fun Long.toByteArray() =
+    ByteArray(8) { i -> (this shr (56 - i * 8)).toByte() }
+fun ULong.toByteArray() =
+    ByteArray(8) { i -> (this shr (56 - i * 8)).toByte() }
+
+//endregion
+
+fun ByteArray.toUShort(): UShort {
+    require(size == 2)
+    return ((this[0].toInt() and 0xFF) shl 8 or
+            (this[1].toInt() and 0xFF )).toUShort()
 }
