@@ -21,7 +21,7 @@ object KeyFile {
         return StorageFile.read(path)
     }
 
-    @JvmStatic fun ByteArray.getKey(type: Type): Key {
+    @JvmStatic fun ByteArray.getKey(type: Type): BaseKey {
         return when (type) {
             Type.AES -> AES.resolveKey(this)
             Type.CHA_CHA_20 -> ChaCha20.resolveKey(this)

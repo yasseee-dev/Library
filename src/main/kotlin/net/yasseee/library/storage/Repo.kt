@@ -1,7 +1,6 @@
 package net.yasseee.library.storage
 
 import net.yasseee.library.cli.*
-import kotlin.jvm.optionals.getOrElse
 
 class Repo() {
 
@@ -30,9 +29,7 @@ class Repo() {
      */
     fun load(key: String): String {
         try {
-            val payload: String = repository.load(key).getOrElse {
-                throw IllegalArgumentException()
-            }
+            val payload: String = repository.load(key) ?: throw Exception("")
             success("Successfully loaded $key.json")
             return payload
         } catch (e: Exception) {
@@ -47,7 +44,7 @@ class Repo() {
      * @param key the identifier to check
      * @return `true` if an entry exists for {@code key}, {@code false} otherwise
      */
-    fun exists(key: String) = repository.exists(key)
+    fun exists(key: String) = repository.exist(key)
 
     /**
      * Deletes a stored entry if exists for the given key.

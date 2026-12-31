@@ -7,20 +7,19 @@ import dev.whyoleg.cryptography.algorithms.ChaCha20Poly1305
 import dev.whyoleg.cryptography.algorithms.RSA
 import dev.whyoleg.cryptography.algorithms.SHA256
 import kotlinx.coroutines.runBlocking
-import net.yasseee.library.security.AES.resolveKey
 import kotlin.io.encoding.Base64
 
-internal fun ByteArray.resolveAesKey(): AES.AesKey = resolveKey(this)
-sealed interface Key {
+internal fun ByteArray.resolveAesKey() = net.yasseee.library.security.AES.resolveKey(this)
+sealed interface BaseKey {
     fun bytes(): ByteArray
 }
 
 object AES {
 
-    sealed interface AesKey: Key
-    private class CryptoAesKey(
+    sealed interface Key: BaseKey
+    private class CryptoKey(
         val key: AES.GCM.Key
-    ): AesKey {
+    ): Key {
         override fun bytes() = runBlocking {
             key.encodeToByteArray(AES.Key.Format.RAW)
         }
@@ -29,36 +28,36 @@ object AES {
     private val algorithm = CryptographyProvider.Default.get(AES.GCM)
 
 
-    @JvmStatic fun generateKey(): AesKey = runBlocking {
-        CryptoAesKey(algorithm.keyGenerator().generateKey())
+    @JvmStatic fun generateKey(): Key = runBlocking {
+        CryptoKey(algorithm.keyGenerator().generateKey())
     }
-    @JvmStatic fun resolveKey(key: ByteArray): AesKey = runBlocking {
-        CryptoAesKey(algorithm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, key))
-    }
-
-    @JvmStatic fun encrypt(msg: String, key: AesKey) = runBlocking {
-        Base64.encode((key as CryptoAesKey).key.cipher().encrypt(msg.encodeToByteArray()))
-    }
-    @JvmStatic fun encrypt(msg: ByteArray, key: AesKey) = runBlocking {
-        (key as CryptoAesKey).key.cipher().encrypt(msg)
+    @JvmStatic fun resolveKey(key: ByteArray): Key = runBlocking {
+        CryptoKey(algorithm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, key))
     }
 
-    @JvmStatic fun decrypt(base64Payload: String, key: AesKey) = runBlocking {
-        (key as CryptoAesKey).key.cipher().decrypt(Base64.decode(base64Payload)).decodeToString()
+    @JvmStatic fun encrypt(msg: String, key: Key) = runBlocking {
+        Base64.encode((key as CryptoKey).key.cipher().encrypt(msg.encodeToByteArray()))
     }
-    @JvmStatic fun decrypt(payload: ByteArray, key: AesKey) = runBlocking {
-        (key as CryptoAesKey).key.cipher().decrypt(payload)
+    @JvmStatic fun encrypt(msg: ByteArray, key: Key) = runBlocking {
+        (key as CryptoKey).key.cipher().encrypt(msg)
+    }
+
+    @JvmStatic fun decrypt(base64Payload: String, key: Key) = runBlocking {
+        (key as CryptoKey).key.cipher().decrypt(Base64.decode(base64Payload)).decodeToString()
+    }
+    @JvmStatic fun decrypt(payload: ByteArray, key: Key) = runBlocking {
+        (key as CryptoKey).key.cipher().decrypt(payload)
     }
 
 }
 
-internal fun ByteArray.resolveChaCha20Key(): ChaCha20.ChaCha20Key = ChaCha20.resolveKey(this)
+internal fun ByteArray.resolveChaCha20Key() = ChaCha20.resolveKey(this)
 object ChaCha20 {
 
-    sealed interface ChaCha20Key: Key
-    private class CryptoChaCha20Key(
+    sealed interface Key: BaseKey
+    private class CryptoKey(
         val key: ChaCha20Poly1305.Key
-    ): ChaCha20Key {
+    ): Key {
         override fun bytes() = runBlocking {
             key.encodeToByteArray(ChaCha20Poly1305.Key.Format.RAW)
         }
@@ -66,25 +65,25 @@ object ChaCha20 {
 
     private val algorithm = CryptographyProvider.Default.get(ChaCha20Poly1305)
 
-    @JvmStatic fun generateKey(): ChaCha20Key = runBlocking {
-        CryptoChaCha20Key(algorithm.keyGenerator().generateKey())
+    @JvmStatic fun generateKey(): Key = runBlocking {
+        CryptoKey(algorithm.keyGenerator().generateKey())
     }
-    @JvmStatic fun resolveKey(key: ByteArray): ChaCha20Key = runBlocking {
-        CryptoChaCha20Key(algorithm.keyDecoder().decodeFromByteArray(ChaCha20Poly1305.Key.Format.RAW, key))
-    }
-
-    @JvmStatic fun encrypt(msg: String, key: ChaCha20Key) = runBlocking {
-        Base64.encode((key as CryptoChaCha20Key).key.cipher().encrypt(msg.encodeToByteArray()))
-    }
-    @JvmStatic fun encrypt(bytes: ByteArray, key: ChaCha20Key) = runBlocking {
-        (key as CryptoChaCha20Key).key.cipher().encrypt(bytes)
+    @JvmStatic fun resolveKey(key: ByteArray): Key = runBlocking {
+        CryptoKey(algorithm.keyDecoder().decodeFromByteArray(ChaCha20Poly1305.Key.Format.RAW, key))
     }
 
-    @JvmStatic fun decrypt(base64Payload: String, key: ChaCha20Key) = runBlocking {
-        (key as CryptoChaCha20Key).key.cipher().decrypt(Base64.decode(base64Payload)).decodeToString()
+    @JvmStatic fun encrypt(msg: String, key: Key) = runBlocking {
+        Base64.encode((key as CryptoKey).key.cipher().encrypt(msg.encodeToByteArray()))
     }
-    @JvmStatic fun decrypt(payload: ByteArray, key: ChaCha20Key) = runBlocking {
-        (key as CryptoChaCha20Key).key.cipher().decrypt(payload)
+    @JvmStatic fun encrypt(bytes: ByteArray, key: Key) = runBlocking {
+        (key as CryptoKey).key.cipher().encrypt(bytes)
+    }
+
+    @JvmStatic fun decrypt(base64Payload: String, key: Key) = runBlocking {
+        (key as CryptoKey).key.cipher().decrypt(Base64.decode(base64Payload)).decodeToString()
+    }
+    @JvmStatic fun decrypt(payload: ByteArray, key: Key) = runBlocking {
+        (key as CryptoKey).key.cipher().decrypt(payload)
     }
 }
 
@@ -93,7 +92,7 @@ internal fun ByteArray.resolvePrivateKey() = net.yasseee.library.security.RSA.re
 
 object RSA {
 
-    sealed interface PublicKey: Key
+    sealed interface PublicKey: BaseKey
     private class CryptoPublicKey(
         val key: RSA.OAEP.PublicKey
     ): PublicKey {
@@ -102,7 +101,7 @@ object RSA {
         }
     }
 
-    sealed interface PrivateKey: Key
+    sealed interface PrivateKey: BaseKey
     private class CryptoPrivateKey(
         val key: RSA.OAEP.PrivateKey
     ): PrivateKey {

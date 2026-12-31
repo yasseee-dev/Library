@@ -1,6 +1,6 @@
-package net.yasseee.library.storage
+package net.yasseee.library.storage.encrypted
 
-import net.yasseee.library.security.Key
+import net.yasseee.library.security.BaseKey
 import okio.Buffer
 import okio.FileSystem
 import okio.ForwardingSource
@@ -9,8 +9,8 @@ import okio.buffer
 
 class EncryptedSource(
     file: Path,
-    private val decryptKey: Key,
-    private val decrypt: (ByteArray, Key) -> ByteArray,
+    private val decryptKey: BaseKey,
+    private val decrypt: (ByteArray, BaseKey) -> ByteArray,
     system: FileSystem = FileSystem.SYSTEM
 ) : ForwardingSource(system.source(file)) {
 

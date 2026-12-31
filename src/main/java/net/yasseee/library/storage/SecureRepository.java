@@ -6,6 +6,7 @@ import com.squareup.moshi.Types;
 import net.yasseee.library.security.AES;
 import net.yasseee.library.storage.adapters.Adapter;
 import net.yasseee.library.security.Integrity;
+import okio.FileSystem;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,9 +23,12 @@ public class SecureRepository<T> implements Storage<T> {
     public record Signed<T>(T payload, String signature) {}
 
     @Override
-    public Path getPath() {
+    public Path path() {
         return repository.path;
     }
+
+    @Override
+    public @NotNull FileSystem system() { return FileSystem.SYSTEM; }
 
     private final Repository<Signed<T>> repository;
     private final JsonAdapter<T> adapter;
@@ -48,18 +52,18 @@ public class SecureRepository<T> implements Storage<T> {
     }
 
     @Override
-    public Optional<T> load(String key) throws IOException {
-        Signed<T> signed = repository.load(key).orElse(null);
-        if (signed == null) return Optional.empty();
+    public T load(String key) {
+        Signed<T> signed = repository.load(key);
+        if (signed == null) return null;
         if (signed.payload() == null || signed.signature() == null
                 || !integrity.verify(serialize(key, signed.payload()), signed.signature())) {
             throw new TamperedDataException("JSON's data is corrupted");
         }
-        return Optional.of(signed.payload());
+        return signed.payload();
     }
 
     @Override
-    public void save(@NotNull String key, @NotNull T object) throws IOException {
+    public void save(@NotNull String key, @NotNull T object) {
         String sign = integrity.sign(serialize(key, object));
         Signed<T> signed = new Signed<>(object, sign);
         repository.save(key, signed);
@@ -77,7 +81,7 @@ public class SecureRepository<T> implements Storage<T> {
             this.key = key;
             return this;
         }
-        public Builder setKey(AES.AesKey key) {
+        public Builder setKey(AES.Key key) {
             this.key = key.bytes();
             return this;
         }

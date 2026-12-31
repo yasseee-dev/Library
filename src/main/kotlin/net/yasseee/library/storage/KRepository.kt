@@ -1,8 +1,9 @@
 package net.yasseee.library.storage
 
+import com.squareup.moshi.JsonAdapter
+import com.squareup.moshi.Moshi
 import net.yasseee.library.storage.adapters.Adapter
 import okio.FileSystem
-import okio.IOException
 import okio.Path
 
 class KRepository<T>(
@@ -10,23 +11,31 @@ class KRepository<T>(
     val type: Class<T>,
     val system: FileSystem = FileSystem.SYSTEM,
     vararg adapters: Adapter<*>
-) : KStorage<T> {
+) : Storage<T> {
 
-    init {
+    private val adapter: JsonAdapter<T>
 
-    }
-
-    override fun path(): Path {
-        TODO("Not yet implemented")
-    }
+    private val path: Path = StorageFile.createDir(directory)
+    override fun path() = path
 
     override fun system() = system
 
-    override fun load(key: String): T? {
-        TODO("Not yet implemented")
+    init {
+        val builder = Moshi.Builder()
+        StorageUtils.resolveAdapters(builder, adapters)
+        this.adapter = builder.build().adapter(type)
     }
 
-    override fun save(key: String, value: T): IOException {
-        TODO("Not yet implemented")
+    override fun load(key: String): T? {
+        val file = resolve(path, key)
+        if(!StorageFile.exists(file)) return null
+        val json = StorageFile.readString(file)
+        return adapter.fromJson(json)
+    }
+
+    override fun save(key: String, value: T) {
+        val json = adapter.indent(" ").toJson(value)
+        val file = resolve(path, key)
+        StorageFile.writeString(file, json, system)
     }
 }

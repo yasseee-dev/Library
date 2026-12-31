@@ -1,6 +1,6 @@
-package net.yasseee.library.storage
+package net.yasseee.library.storage.encrypted
 
-import net.yasseee.library.security.Key
+import net.yasseee.library.security.BaseKey
 import okio.Buffer
 import okio.FileSystem
 import okio.ForwardingSink
@@ -9,8 +9,8 @@ import okio.Path
 class EncryptedSink(
     file: Path,
     mustCreate: Boolean,
-    private val encryptKey: Key,
-    private val encrypt: (ByteArray, Key) -> ByteArray,
+    private val encryptKey: BaseKey,
+    private val encrypt: (ByteArray, BaseKey) -> ByteArray,
     system: FileSystem = FileSystem.SYSTEM
 ) : ForwardingSink(system.sink(file, mustCreate)) {
 

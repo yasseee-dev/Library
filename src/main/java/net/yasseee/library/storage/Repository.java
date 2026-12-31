@@ -4,6 +4,7 @@ import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
 import net.yasseee.library.core.Identifiable;
 import net.yasseee.library.storage.adapters.Adapter;
+import okio.FileSystem;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,9 +24,11 @@ public class Repository<T> implements Storage<T> {
 
     protected final Path path;
     @Override
-    public Path getPath() {
+    public @NotNull Path path() {
         return path;
     }
+    @Override
+    public @NotNull FileSystem system() { return FileSystem.SYSTEM; }
 
     protected final Type type;
     protected final JsonAdapter<T> adapter;
@@ -48,7 +51,7 @@ public class Repository<T> implements Storage<T> {
     }
 
     @Override
-    public void save(@NotNull String id, @NotNull T object) throws IOException {
+    public void save(@NotNull String id, @NotNull T object) {
         String json = adapter.indent(" ").toJson(object);
         Path file = resolve(path, id);
         StorageFile.writeString(file, json);
@@ -71,11 +74,15 @@ public class Repository<T> implements Storage<T> {
     }
 
     @Override
-    public Optional<T> load(@NotNull String id) throws IOException {
+    public T load(@NotNull String id) {
         Path file = resolve(path, id);
-        if(!StorageFile.exists(file)) return Optional.empty();
+        if(!StorageFile.exists(file)) return null;
         String json = StorageFile.readString(file);
-        return Optional.ofNullable(adapter.fromJson(json));
+        T value = null;
+        try {
+            value = adapter.fromJson(json);
+        } catch (Exception _) {}
+        return value;
     }
 
     public static class Builder extends StorageBuilder<Builder> {

@@ -1,7 +1,7 @@
-package net.yasseee.library.storage
+package net.yasseee.library.storage.encrypted
 
 import net.yasseee.library.security.AES
-import net.yasseee.library.security.Key
+import net.yasseee.library.security.BaseKey
 
 import okio.FileSystem
 import okio.ForwardingFileSystem
@@ -10,22 +10,22 @@ import okio.Sink
 import okio.Source
 
 class EncryptedFileSystem(
-    private val encryptKey: Key,
-    private val decryptKey: Key,
-    private val onEncrypt: (ByteArray, Key) -> ByteArray,
-    private val onDecrypt: (ByteArray, Key) -> ByteArray,
-    private val system: FileSystem = FileSystem.SYSTEM
+    private val encryptKey: BaseKey,
+    private val decryptKey: BaseKey,
+    private val onEncrypt: (ByteArray, BaseKey) -> ByteArray,
+    private val onDecrypt: (ByteArray, BaseKey) -> ByteArray,
+    private val system: FileSystem = SYSTEM
 ) : ForwardingFileSystem(system) {
 
-    constructor(key: AES.AesKey, system: FileSystem = FileSystem.SYSTEM) :
+    constructor(key: AES.Key, system: FileSystem = SYSTEM) :
             this(
                 encryptKey = key,
                 decryptKey = key,
                 onEncrypt = { bytes, key ->
-                    AES.encrypt(bytes, key as AES.AesKey)
+                    AES.encrypt(bytes, key as AES.Key)
                 },
                 onDecrypt = { bytes, key ->
-                    AES.decrypt(bytes, key as AES.AesKey)
+                    AES.decrypt(bytes, key as AES.Key)
                 },
                 system = system
             )

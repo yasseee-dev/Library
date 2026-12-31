@@ -4,7 +4,11 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 
-interface KStorage<T> {
+interface Storage<T> {
+
+    fun resolve(path: Path, id: String): Path {
+        return StorageUtils.resolve(path, id)
+    }
 
     fun path(): Path
     fun system(): FileSystem
@@ -33,7 +37,7 @@ interface KStorage<T> {
      * @param value the object to save
      * @throws IOException if an error occurs while writing to storage
      */
-    fun save(key: String, value: T): IOException
+    fun save(key: String, value: T)
     fun save(entry: Map.Entry<*, T>) {
         save(entry.key.toString(), entry.value)
     }
