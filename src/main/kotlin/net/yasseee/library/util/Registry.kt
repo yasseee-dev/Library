@@ -23,12 +23,12 @@ class Registry<T> : Iterable<T> {
         return value
     }
 
-    fun get(id: String): T {
+    fun <V: T> get(id: String): V {
         @Suppress("UNCHECKED_CAST")
-        return byId[id] as T
+        return byId[id] as V
     }
 
-    fun getId(value: T): String {
+    fun <V: T> getId(value: V): String {
         return byValue[value] as String
     }
 
