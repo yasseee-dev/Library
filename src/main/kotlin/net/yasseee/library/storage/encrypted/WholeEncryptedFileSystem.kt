@@ -40,7 +40,7 @@ class WholeEncryptedFileSystem(
     }
 
     override fun sink(file: Path, mustCreate: Boolean): Sink {
-        return Whole(
+        return WholeEncryptedSink(
             file = file,
             encryptKey = encryptKey,
             encrypt = onEncrypt,

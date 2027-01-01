@@ -20,7 +20,6 @@ class EncryptedSource(
         .decodeFromByteArrayBlocking(AES.Key.Format.RAW, key.bytes())
     private var iv: ByteArray = ByteArray(IV_SIZE)
 
-
     private var chunkIndex: UShort = 0u
     private var totalBytes: UInt = 0u
     private var footerRead = false
@@ -41,20 +40,6 @@ class EncryptedSource(
 
         return outBuffer.read(sink, byteCount)
     }
-
-    /*private fun readNextBlock(byteCount: Long) {
-        while (outBuffer.size < byteCount) {
-            val chunkBytes = read(2).toUShort()
-
-            if (chunkBytes == 0.toUShort()) {
-                readFooter()
-                println("FOOTER: $chunkBytes")
-                break
-            } else {
-                readChunk(chunkBytes)
-            }
-        }
-    }*/
     private fun readNextBlock(byteCount: Long) {
         while (outBuffer.size < byteCount && !footerRead) {
             val chunkBytes = read(2).toUShort()
@@ -111,12 +96,9 @@ class EncryptedSource(
     private fun decode(bytes: ByteArray): ByteArray {
 
         val derivedIv = YencFormat.deriveIv(iv, chunkIndex)
-        println("Derived IV: ${derivedIv.toHexString()}")
-        println("Chunk: $chunkIndex")
         return key.cipher().decryptWithIvBlocking(
             derivedIv, bytes
         )
     }
-
 
 }

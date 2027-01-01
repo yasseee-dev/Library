@@ -1,8 +1,8 @@
-package net.yasseee.library.storage
+package net.yasseee.library.storage.core
 
 import okio.FileSystem
-import okio.IOException
 import okio.Path
+import kotlin.collections.iterator
 
 interface Storage<T> {
 
@@ -35,7 +35,7 @@ interface Storage<T> {
      *
      * @param key the unique key used to identify the stored entry
      * @param value the object to save
-     * @throws IOException if an error occurs while writing to storage
+     * @throws okio.IOException if an error occurs while writing to storage
      */
     fun save(key: String, value: T)
     fun save(entry: Map.Entry<*, T>) {
@@ -50,7 +50,7 @@ interface Storage<T> {
     /**
      * Gets all the keys of the values stored in the  `Storage`'s directory.
      * @return a `List` of the saved file's keys.
-     * @throws IOException if an error occurs while reading the entries.
+     * @throws okio.IOException if an error occurs while reading the entries.
      */
     fun getKeys(): List<String> = system().list(path()).stream()
         .filter {
@@ -76,7 +76,7 @@ interface Storage<T> {
      * Deletes a stored entry if exists for the given key.
      *
      * @param key the identifier to check
-     * @throws IOException if an error occurs while reading the entry
+     * @throws okio.IOException if an error occurs while reading the entry
      */
     fun delete(key: String) {
         val file = StorageUtils.resolve(path(), key)
@@ -85,7 +85,7 @@ interface Storage<T> {
 
     /**
      * Deletes all stored entries.
-     * @throws IOException if an error occurs while reading the entry
+     * @throws okio.IOException if an error occurs while reading the entry
      */
     fun deleteAll() {
         for(key in getKeys()) {

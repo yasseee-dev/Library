@@ -3,6 +3,8 @@ package net.yasseee.library.storage
 import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.Moshi
 import net.yasseee.library.storage.adapters.Adapter
+import net.yasseee.library.storage.core.Storage
+import net.yasseee.library.storage.core.StorageUtils
 import okio.FileSystem
 import okio.Path
 

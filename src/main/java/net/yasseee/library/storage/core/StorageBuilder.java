@@ -1,4 +1,4 @@
-package net.yasseee.library.storage;
+package net.yasseee.library.storage.core;
 
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
@@ -7,7 +7,7 @@ import okio.Path;
 
 import java.lang.reflect.Type;
 
-import static net.yasseee.library.storage.StorageUtils.*;
+import static net.yasseee.library.storage.core.StorageUtils.*;
 
 public abstract class StorageBuilder<B extends StorageBuilder<B>> {
 

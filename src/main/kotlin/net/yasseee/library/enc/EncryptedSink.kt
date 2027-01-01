@@ -20,8 +20,6 @@ class EncryptedSink(
         .decodeFromByteArrayBlocking(AES.Key.Format.RAW, key.bytes())
 
     private val iv = CryptographyRandom.nextBytes(12)
-    private val integrity = Integrity(key.bytes())
-
 
     private var chunkIndex: UShort = 0u
     private var bytes: UInt = 0u
@@ -85,13 +83,11 @@ class EncryptedSink(
                 derived,
                 plaintext
             )
-            println("Derived IV: ${derived.toHexString()}")
-            println("Chunk: $chunkIndex")
             buffer.writeShort(encrypted.size)
             buffer.write(encrypted)
 
             chunkIndex++
-            bytes += encrypted.size.toUInt()
+            bytes += plaintext.size.toUInt()
 
             remaining -= size
         }

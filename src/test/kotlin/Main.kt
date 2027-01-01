@@ -4,6 +4,9 @@ import net.yasseee.library.security.Security
 import net.yasseee.library.storage.StorageFile
 import net.yasseee.library.enc.EncryptedFileSystem
 import net.yasseee.library.enc.EncryptedSink
+import net.yasseee.library.math.Point
+import net.yasseee.library.storage.EncryptedRepository
+import net.yasseee.library.storage.Repository
 import okio.Path.Companion.toPath
 import okio.buffer
 
@@ -11,18 +14,13 @@ fun main() {
 
     val key = AES.resolveKey(Security().deriveKeyWithPbkdf2(
         "test",
-        ByteArray(1){0}
+        ByteArray(1){1}
     ))
 
-    val system = EncryptedFileSystem(key)
-    val sink = EncryptedSink("data/system_test.yenc".toPath(), false, key)
+    val repo = EncryptedRepository("data/test", Point::class.java, key)
 
-    sink.buffer().use { sink ->
-        sink.writeString("test", Charsets.UTF_8)
-        sink.flush()
-        sink.writeString("hello", Charsets.UTF_8)
-    }
+    val point = Point(3.0, 8.4, 9.3)
 
-    println(StorageFile.readString("data/system_test.yenc".toPath(), system))
+    println(repo.load("point"))
 
 }

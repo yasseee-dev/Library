@@ -4,15 +4,16 @@ import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
 import net.yasseee.library.core.Identifiable;
 import net.yasseee.library.storage.adapters.Adapter;
+import net.yasseee.library.storage.core.Storage;
+import net.yasseee.library.storage.core.StorageBuilder;
 import okio.FileSystem;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
-import java.util.*;
 
-import static net.yasseee.library.storage.StorageUtils.*;
+import static net.yasseee.library.storage.core.StorageUtils.*;
 
 /**
  * Manages JSON-based persistence for entities of type {@code T} using Moshi

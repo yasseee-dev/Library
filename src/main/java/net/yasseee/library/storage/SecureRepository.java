@@ -6,17 +6,17 @@ import com.squareup.moshi.Types;
 import net.yasseee.library.security.AES;
 import net.yasseee.library.storage.adapters.Adapter;
 import net.yasseee.library.security.Integrity;
+import net.yasseee.library.storage.core.Storage;
+import net.yasseee.library.storage.core.StorageBuilder;
+import net.yasseee.library.storage.core.TamperedDataException;
 import okio.FileSystem;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
-import javax.crypto.SecretKey;
-import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.Optional;
 
-import static net.yasseee.library.storage.StorageUtils.*;
+import static net.yasseee.library.storage.core.StorageUtils.*;
 
 public class SecureRepository<T> implements Storage<T> {
 

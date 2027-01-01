@@ -6,7 +6,7 @@ import okio.FileSystem
 import okio.ForwardingSink
 import okio.Path
 
-class Whole(
+class WholeEncryptedSink(
     file: Path,
     mustCreate: Boolean,
     private val encryptKey: BaseKey,

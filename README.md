@@ -1,4 +1,4 @@
-# Library 5.1.0
+# Library 5.2.0
 
 Made by yasseee (https://github.com/yasseee-dev), 
 this is a collection of useful java classes I use
@@ -20,7 +20,7 @@ easier than ever. Its main features are
 `Repository<T>` (POJO persistence), 
 `SecureRepository<T>` (a `Repository` with data
 integrity), `EncryptedRepository<T>` (an AES
-encrypted `Repository`) and `Repo` (a simplified
+encrypted `Repository` with custom formatting) and `Repo` (a simplified
 version of `Repository` that works like a
 `Map<String>`).
 

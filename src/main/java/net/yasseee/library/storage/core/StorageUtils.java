@@ -1,7 +1,8 @@
-package net.yasseee.library.storage;
+package net.yasseee.library.storage.core;
 
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
+import net.yasseee.library.storage.StorageFile;
 import okio.Path;
 import org.jetbrains.annotations.NotNull;
 
