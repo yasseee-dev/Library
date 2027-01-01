@@ -1,4 +1,4 @@
-# Library 5.2.0
+# Library 5.2.1
 
 Made by yasseee (https://github.com/yasseee-dev), 
 this is a collection of useful java classes I use
