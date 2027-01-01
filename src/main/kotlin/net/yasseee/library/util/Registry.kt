@@ -1,8 +1,9 @@
 package net.yasseee.library.util
 
-class Registry<T> {
+class Registry<T> : Iterable<T> {
 
     private val byId = LinkedHashMap<String, T>()
+    fun entries() = byId.toMap()
 
     @Transient
     private var byValue = LinkedHashMap<T, String>()
@@ -22,14 +23,18 @@ class Registry<T> {
         return value
     }
 
-    fun get(id: String): T {
+    fun <V: T> get(id: String): V {
         @Suppress("UNCHECKED_CAST")
-        return byId[id] as T
+        return byId[id] as V
     }
 
-    fun getId(value: T): String {
+    fun <V: T> getId(value: V): String {
         return byValue[value] as String
     }
 
     fun freeze() { isFrozen = true }
+
+    override fun iterator(): Iterator<T> {
+        return byId.values.iterator()
+    }
 }
