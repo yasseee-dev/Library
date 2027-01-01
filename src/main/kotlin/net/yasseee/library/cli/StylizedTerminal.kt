@@ -17,11 +17,11 @@ fun reset() {
 }
 @JvmOverloads fun print(msg: Any, color: Color? = null, style: Style? = Style.NORMAL, bgColor: Color? = null) {
     if(color != null) {
-        print(ansiBuilder(color, style, false) + msg)
+        kotlin.io.print(ansiBuilder(color, style, false) + msg)
     } else if(bgColor != null) {
-        print(ansiBuilder(color, style, bgColor, false, bgHighlight = false) + msg)
+        kotlin.io.print(ansiBuilder(color, style, bgColor, false, bgHighlight = false) + msg)
     } else {
-        print(msg)
+        kotlin.io.print(msg)
     }
 }
 @JvmOverloads fun println(msg: Any, color: Color? = null, style: Style? = null, bgColor: Color? = null) {
